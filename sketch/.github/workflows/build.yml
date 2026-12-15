@@ -1,0 +1,19 @@
+name: Build ESP32
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Compile
+        run: |
+          URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls $URL
+          arduino-cli core install esp32:esp32 --additional-urls $URL
+          arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1 --output-dir build sketch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: build/*.bin
