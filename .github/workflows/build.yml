@@ -3,7 +3,6 @@ on:
   push:
   workflow_dispatch:
 
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,6 +15,9 @@ jobs:
           arduino-cli core update-index --additional-urls $URL
           arduino-cli core install esp32:esp32 --additional-urls $URL
           arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1 --output-dir build sketch
+      - name: Copy boot_app0.bin
+        run: |
+          cp "$(find ~/.arduino15/packages/esp32 -name boot_app0.bin | head -n1)" build/boot_app0.bin
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
